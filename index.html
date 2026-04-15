@@ -1810,6 +1810,9 @@ app:
   </div>
 </section>
 <!-- ══════════════════ IMPROVEMENTS (continued) ══════════════════ -->
+<section id="improvements" class="section">
+<div class="page-title">Future <span>Improvements</span></div>
+<div class="page-sub"><span>Production hardening and architecture upgrades</span></div>
 <h2>🚀 Improvements Roadmap</h2>
 <div class="improve-item">
   <span class="improve-icon">🔑</span>
@@ -1957,7 +1960,6 @@ document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
 const target = document.getElementById(id);
 if (target) target.classList.add('active');
-event.currentTarget && event.currentTarget.classList.add('active');
 const navItems = document.querySelectorAll('.nav-item');
 navItems.forEach(item => {
 if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'" + id + "'")) {
