@@ -1,0 +1,1975 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DropNote — Project Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0c0e0f;
+    --surface: #141618;
+    --surface2: #1c1f21;
+    --surface3: #232729;
+    --border: rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.1);
+    --text: #e8e4de;
+    --text-muted: #7a7570;
+    --text-dim: #3a3835;
+    --green: #7defa1;
+    --green-dim: rgba(125,239,161,0.08);
+    --green-glow: rgba(125,239,161,0.15);
+    --amber: #f5c842;
+    --amber-dim: rgba(245,200,66,0.08);
+    --red: #ff6b6b;
+    --red-dim: rgba(255,107,107,0.08);
+    --blue: #79c0ff;
+    --blue-dim: rgba(121,192,255,0.08);
+    --purple: #c084fc;
+    --purple-dim: rgba(192,132,252,0.08);
+    --radius: 10px;
+    --sidebar-w: 280px;
+    --header-h: 60px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: rgba(12,14,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    z-index: 100;
+    gap: 1rem;
+  }
+
+  .header-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .header-logo .dot {
+    width: 10px; height: 10px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--green); }
+    50% { opacity: 0.6; box-shadow: 0 0 4px var(--green); }
+  }
+
+  .header-meta {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .badge-stack {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .hbadge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .hbadge.g { color: var(--green); border-color: var(--green-glow); background: var(--green-dim); }
+  .hbadge.b { color: var(--blue); border-color: rgba(121,192,255,0.2); background: var(--blue-dim); }
+  .hbadge.a { color: var(--amber); border-color: rgba(245,200,66,0.2); background: var(--amber-dim); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - var(--header-h));
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    z-index: 90;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .nav-section {
+    margin-bottom: 1.5rem;
+    padding: 0 1rem;
+  }
+
+  .nav-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .nav-item.active {
+    background: var(--green-dim);
+    color: var(--green);
+    border-color: rgba(125,239,161,0.15);
+  }
+
+  .nav-icon {
+    font-size: 0.8rem;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .nav-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.75rem 1rem;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding-top: var(--header-h);
+    min-height: 100vh;
+  }
+
+  .content {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 3rem 3rem 5rem;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-title span { color: var(--green); }
+
+  .page-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--text);
+    margin: 2.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 1.1em;
+    background: var(--green);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text);
+    margin: 1.75rem 0 0.6rem;
+  }
+
+  p {
+    color: #c4c0ba;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+
+  strong { color: var(--text); font-weight: 600; }
+
+  /* ── CODE ── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--green);
+  }
+
+  pre {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.82rem;
+    color: #c9d1d9;
+    line-height: 1.7;
+  }
+
+  .pre-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 4px 4px 0 0;
+    display: inline-block;
+    margin-bottom: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--border2); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border2);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: #c4c0ba;
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  td code { font-size: 0.78em; }
+
+  /* ── ALERTS ── */
+  .alert {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid;
+    margin: 1.25rem 0;
+    font-size: 0.88rem;
+  }
+
+  .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .alert p { margin: 0; color: inherit; font-size: inherit; }
+
+  .alert.warn {
+    background: var(--amber-dim);
+    border-color: rgba(245,200,66,0.2);
+    color: #d4aa30;
+  }
+
+  .alert.danger {
+    background: var(--red-dim);
+    border-color: rgba(255,107,107,0.2);
+    color: #e05555;
+  }
+
+  .alert.info {
+    background: var(--blue-dim);
+    border-color: rgba(121,192,255,0.2);
+    color: var(--blue);
+  }
+
+  .alert.success {
+    background: var(--green-dim);
+    border-color: rgba(125,239,161,0.2);
+    color: var(--green);
+  }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.25rem 0;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .flow-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .flow-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+
+  .flow-connector {
+    width: 1px;
+    flex: 1;
+    min-height: 16px;
+    background: var(--border2);
+    margin: 3px 0;
+  }
+
+  .flow-body {
+    padding: 0 0 1.25rem;
+    flex: 1;
+  }
+
+  .flow-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .flow-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  /* ── QA ── */
+  .qa-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 0.6rem;
+  }
+
+  .qa-q {
+    padding: 0.9rem 1.25rem;
+    background: var(--surface);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.15s;
+    user-select: none;
+  }
+
+  .qa-q:hover { background: var(--surface2); }
+
+  .qa-q .arrow {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .qa-item.open .qa-q .arrow { transform: rotate(90deg); }
+
+  .qa-a {
+    display: none;
+    padding: 1rem 1.25rem 1.1rem;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: #b0aba4;
+    line-height: 1.65;
+  }
+
+  .qa-item.open .qa-a { display: block; }
+
+  .qa-a code { font-size: 0.78em; }
+
+  /* ── ENDPOINT CARD ── */
+  .endpoint {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .endpoint-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+    background: var(--surface);
+  }
+
+  .method {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .method.post { background: var(--green-dim); color: var(--green); border: 1px solid rgba(125,239,161,0.2); }
+  .method.get { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(121,192,255,0.2); }
+  .method.del { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,107,107,0.2); }
+
+  .endpoint-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+
+  .endpoint-body {
+    padding: 1rem 1.25rem;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: #b0aba4;
+  }
+
+  .endpoint-body p { margin-bottom: 0.5rem; font-size: 0.84rem; color: #b0aba4; }
+  .endpoint-body p:last-child { margin-bottom: 0; }
+
+  /* ── HERO SECTION ── */
+  .hero {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(125,239,161,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat .val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--green);
+    display: block;
+    line-height: 1;
+  }
+
+  .hero-stat .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* ── TECH GRID ── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+  }
+
+  .tech-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .tech-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .tech-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .tech-why {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── PILLS ── */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+  }
+
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text-muted);
+    background: var(--surface2);
+  }
+
+  .pill.green { color: var(--green); border-color: rgba(125,239,161,0.2); background: var(--green-dim); }
+  .pill.amber { color: var(--amber); border-color: rgba(245,200,66,0.2); background: var(--amber-dim); }
+  .pill.red { color: var(--red); border-color: rgba(255,107,107,0.2); background: var(--red-dim); }
+  .pill.blue { color: var(--blue); border-color: rgba(121,192,255,0.2); background: var(--blue-dim); }
+  .pill.purple { color: var(--purple); border-color: rgba(192,132,252,0.2); background: var(--purple-dim); }
+
+  /* ── DB SCHEMA ── */
+  .schema-table {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 1.25rem 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .schema-title {
+    padding: 0.75rem 1.25rem;
+    background: var(--surface2);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--green);
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .schema-row {
+    display: grid;
+    grid-template-columns: 130px 110px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+
+  .schema-row:last-child { border-bottom: none; }
+
+  .schema-col {
+    padding: 0.55rem 1rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .schema-col:last-child { border-right: none; }
+
+  .schema-col.col-name { color: var(--blue); }
+  .schema-col.col-type { color: var(--purple); }
+  .schema-col.col-desc { color: var(--text-muted); font-family: 'Lora', serif; font-size: 0.78rem; }
+
+  /* ── IMPROVEMENT LIST ── */
+  .improve-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .improve-item:last-child { border-bottom: none; }
+
+  .improve-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+
+  .improve-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.84rem;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .improve-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 240px; }
+    .content { padding: 2rem 1.75rem 4rem; }
+    .hero-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .tech-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .content { padding: 1.5rem 1.25rem 3rem; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .page-title { font-size: 1.9rem; }
+    .mobile-nav-btn {
+      display: flex;
+    }
+  }
+
+  .mobile-nav-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  /* ── SYNTAX HIGHLIGHT ── */
+  .kw { color: #ff7b72; }
+  .cl { color: #ffa657; }
+  .fn { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .cm { color: #6e7681; font-style: italic; }
+  .an { color: #7ee787; }
+  .num { color: #f2cc60; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <a class="header-logo" href="#" onclick="showSection('overview'); return false;">
+    <span class="dot"></span>
+    DropNote
+  </a>
+  <div class="header-meta">
+    <span>Spring Boot 4 · Java 21 · PostgreSQL · Redis</span>
+  </div>
+  <div class="badge-stack">
+    <span class="hbadge g">AES-256-GCM</span>
+    <span class="hbadge b">Read-Once</span>
+    <span class="hbadge a">v0.0.1-SNAPSHOT</span>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="nav-section">
+    <div class="nav-section-label">Introduction</div>
+    <a class="nav-item active" onclick="showSection('overview')">
+      <span class="nav-icon">🏠</span> Overview
+    </a>
+    <a class="nav-item" onclick="showSection('techstack')">
+      <span class="nav-icon">⚙️</span> Tech Stack
+    </a>
+    <a class="nav-item" onclick="showSection('structure')">
+      <span class="nav-icon">📁</span> Project Structure
+    </a>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">How It Works</div>
+    <a class="nav-item" onclick="showSection('flow')">
+      <span class="nav-icon">🔄</span> Application Flow
+    </a>
+    <a class="nav-item" onclick="showSection('frontend')">
+      <span class="nav-icon">🖥️</span> Frontend
+    </a>
+    <a class="nav-item" onclick="showSection('api')">
+      <span class="nav-icon">🔌</span> API Reference
+    </a>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">Deep Dive</div>
+    <a class="nav-item" onclick="showSection('database')">
+      <span class="nav-icon">🗄️</span> Database Design
+    </a>
+    <a class="nav-item" onclick="showSection('encryption')">
+      <span class="nav-icon">🔐</span> Encryption
+    </a>
+    <a class="nav-item" onclick="showSection('security')">
+      <span class="nav-icon">🛡️</span> Security
+    </a>
+    <a class="nav-item" onclick="showSection('ratelimit')">
+      <span class="nav-icon">⏱️</span> Rate Limiting
+    </a>
+    <a class="nav-item" onclick="showSection('exceptions')">
+      <span class="nav-icon">⚠️</span> Exception Handling
+    </a>
+    <a class="nav-item" onclick="showSection('jobs')">
+      <span class="nav-icon">🕐</span> Scheduled Jobs
+    </a>
+    <a class="nav-item" onclick="showSection('config')">
+      <span class="nav-icon">🔧</span> Configuration
+    </a>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">Reference</div>
+    <a class="nav-item" onclick="showSection('classes')">
+      <span class="nav-icon">☕</span> Class Reference
+    </a>
+    <a class="nav-item" onclick="showSection('viva')">
+      <span class="nav-icon">💬</span> Interview Q&A
+    </a>
+    <a class="nav-item" onclick="showSection('improvements')">
+      <span class="nav-icon">🚀</span> Improvements
+    </a>
+    <a class="nav-item" onclick="showSection('presentation')">
+      <span class="nav-icon">🎤</span> Presentations
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+<div class="content">
+
+<!-- ══════════════════ OVERVIEW ══════════════════ -->
+<section id="overview" class="section active">
+  <div class="page-title">Drop<span>Note</span></div>
+  <div class="page-sub">
+    <span>Project Documentation</span>
+    <span>·</span>
+    <span>Spring Boot 4 · Java 21</span>
+    <span>·</span>
+    <span>AES-256-GCM Encrypted</span>
+  </div>
+
+  <div class="hero">
+    <h2 style="margin:0 0 0.5rem;">What is DropNote?</h2>
+    <p>DropNote is a <strong>self-destructing secret note sharing</strong> web application. You write a confidential message, the server encrypts it, and gives you a one-time UUID token. Share that token with anyone — they read it once, and it's <em>permanently destroyed</em>. No trace, no second chance.</p>
+    <p style="margin:0;">Think of it as a sealed envelope that burns itself after being opened. Perfect for sharing passwords, API keys, or private messages that shouldn't live forever in a chat log.</p>
+    <div class="hero-grid">
+      <div class="hero-stat">
+        <span class="val">AES-256</span>
+        <span class="lbl">Encryption algorithm</span>
+      </div>
+      <div class="hero-stat">
+        <span class="val">1×</span>
+        <span class="lbl">Read limit per note</span>
+      </div>
+      <div class="hero-stat">
+        <span class="val">5 min</span>
+        <span class="lbl">Cleanup job interval</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>The Core Problem It Solves</h2>
+  <p>Sharing sensitive information over WhatsApp, Slack, or email is dangerous — those messages persist forever, are backed up, and can be compromised. DropNote makes secrets ephemeral by design:</p>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div>
+      <div class="flow-body"><div class="flow-title">Sender creates a note</div><div class="flow-desc">Types the secret message, picks an expiry time. The server encrypts it with AES-256-GCM and stores only the encrypted bytes.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div>
+      <div class="flow-body"><div class="flow-title">Token is shared</div><div class="flow-desc">A UUID token is returned. The sender shares only this token — not the secret itself.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div>
+      <div class="flow-body"><div class="flow-title">Recipient reads once</div><div class="flow-desc">The recipient enters the token. The server decrypts the note, returns the content, and permanently marks it as read.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-num">4</div></div>
+      <div class="flow-body" style="padding-bottom:0;"><div class="flow-title">Any subsequent read fails</div><div class="flow-desc">Anyone who tries to read the note again gets a <code>410 Gone</code> response. The secret is gone forever.</div></div>
+    </div>
+  </div>
+
+  <h2>Main Features</h2>
+  <div class="pill-row">
+    <span class="pill green">AES-256-GCM Encryption</span>
+    <span class="pill green">Read-Once Self-Destruct</span>
+    <span class="pill blue">Configurable Expiry (1h–7d)</span>
+    <span class="pill blue">UUID Token-Based Access</span>
+    <span class="pill amber">Per-IP Rate Limiting (Redis)</span>
+    <span class="pill amber">Auto Cleanup Job (5 min)</span>
+    <span class="pill purple">REST API + HTML Frontend</span>
+    <span class="pill purple">Prometheus Metrics</span>
+  </div>
+</section>
+
+<!-- ══════════════════ TECH STACK ══════════════════ -->
+<section id="techstack" class="section">
+  <div class="page-title">Tech <span>Stack</span></div>
+  <div class="page-sub"><span>Every dependency and why it's here</span></div>
+
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-name">☕ Spring Boot 4.0.5</div>
+      <div class="tech-why">The main application framework. Provides auto-configuration, embedded Tomcat, dependency injection, and all starters. Version 4 is the latest generation built on Spring Framework 7.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">☕ Java 21 (LTS)</div>
+      <div class="tech-why">Latest LTS Java. Virtual threads (<code>spring.threads.virtual.enabled: true</code>) let the server handle thousands of concurrent requests cheaply without OS-thread overhead.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🐘 PostgreSQL</div>
+      <div class="tech-why">Relational database to store encrypted notes durably. Used because <code>BYTEA</code> type handles raw binary ciphertext cleanly, and <code>TIMESTAMPTZ</code> handles expiry correctly.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🔄 Spring Data JPA + Hibernate</div>
+      <div class="tech-why">ORM layer that maps the <code>Note</code> Java entity to the <code>notes</code> PostgreSQL table. Provides <code>JpaRepository</code> with CRUD methods and supports JPQL custom queries.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🚀 Redis</div>
+      <div class="tech-why">In-memory store used exclusively for per-IP rate limiting counters. Redis <code>INCR</code> is atomic — it increments and reads in one command, preventing race conditions.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🛡️ Spring Security</div>
+      <div class="tech-why">Handles CSRF policy, CORS configuration, session management (stateless), and endpoint authorization rules.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🗂️ Flyway</div>
+      <div class="tech-why">Database migration tool. Version-controls the SQL schema. <code>V1__create_notes_table.sql</code> is the first migration. Keeps database schema changes tracked and repeatable. (Currently disabled in config.)</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">📊 Micrometer + Prometheus</div>
+      <div class="tech-why">Metrics collection and export. Prometheus scrapes metrics from <code>/actuator/prometheus</code> for monitoring dashboards (e.g. Grafana). Datasource observability is also wired via <code>datasource-micrometer</code>.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🔬 Spring Boot Actuator</div>
+      <div class="tech-why">Exposes management endpoints. <code>/actuator/health</code> is publicly accessible — used by load balancers and container orchestrators to verify the app is alive.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">✂️ Lombok</div>
+      <div class="tech-why">Compile-time annotation processor. Generates boilerplate: <code>@Getter</code>, <code>@Setter</code>, <code>@Builder</code>, <code>@RequiredArgsConstructor</code>, <code>@Slf4j</code>. Excluded from the final JAR.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">✅ Jakarta Bean Validation</div>
+      <div class="tech-why">Validates incoming request bodies. <code>@NotBlank</code> and <code>@Size(max=10000)</code> on <code>CreateNoteRequest.content</code> reject bad input before it reaches service logic.</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-name">🧪 Testcontainers</div>
+      <div class="tech-why">Spins up real Docker-based PostgreSQL instances for integration tests. Ensures tests run against an actual database, not a mock.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ STRUCTURE ══════════════════ -->
+<section id="structure" class="section">
+  <div class="page-title">Project <span>Structure</span></div>
+  <div class="page-sub"><span>Package by package, file by file</span></div>
+
+  <div class="pre-label">Directory Layout</div>
+  <pre><code>dropnote/
+├── pom.xml
+└── src/main/
+    ├── java/com/dropnote/
+    │   ├── <span class="cl">DropnoteApplication.java</span>        <span class="cm">← Entry point</span>
+    │   ├── config/
+    │   │   ├── <span class="cl">AppProperties.java</span>           <span class="cm">← Binds app.* YAML config</span>
+    │   │   ├── <span class="cl">RedisConfig.java</span>             <span class="cm">← StringRedisTemplate bean</span>
+    │   │   └── <span class="cl">SecurityConfig.java</span>          <span class="cm">← Spring Security rules</span>
+    │   ├── controller/
+    │   │   └── <span class="cl">NoteController.java</span>          <span class="cm">← 3 REST endpoints</span>
+    │   ├── dto/
+    │   │   ├── <span class="cl">CreateNoteRequest.java</span>       <span class="cm">← Validated input DTO</span>
+    │   │   ├── <span class="cl">CreateNoteResponse.java</span>      <span class="cm">← Returns token + message</span>
+    │   │   └── <span class="cl">NoteResponse.java</span>            <span class="cm">← Returns decrypted content</span>
+    │   ├── entity/
+    │   │   └── <span class="cl">Note.java</span>                    <span class="cm">← JPA entity → notes table</span>
+    │   ├── exception/
+    │   │   ├── <span class="cl">GlobalExceptionHandler.java</span>  <span class="cm">← @RestControllerAdvice</span>
+    │   │   ├── <span class="cl">NoteNotFoundException.java</span>   <span class="cm">← 404</span>
+    │   │   └── <span class="cl">NoteAlreadyReadException.java</span><span class="cm">← 410</span>
+    │   ├── job/
+    │   │   └── <span class="cl">ExpiryCleanupJob.java</span>        <span class="cm">← @Scheduled every 5 min</span>
+    │   ├── repository/
+    │   │   └── <span class="cl">NoteRepository.java</span>          <span class="cm">← JpaRepository + custom queries</span>
+    │   └── service/
+    │       ├── <span class="cl">EncryptionService.java</span>       <span class="cm">← AES-256-GCM</span>
+    │       ├── <span class="cl">NoteService.java</span>             <span class="cm">← Business logic</span>
+    │       └── <span class="cl">RateLimitService.java</span>        <span class="cm">← Redis rate limiting</span>
+    └── resources/
+        ├── application.properties          <span class="cm">← app name only</span>
+        ├── application.yaml                <span class="cm">← all config</span>
+        ├── static/
+        │   └── index.html                  <span class="cm">← entire frontend</span>
+        └── db/migration/
+            └── V1__create_notes_table.sql  <span class="cm">← Flyway schema</span></code></pre>
+
+  <h2>Layer Responsibilities</h2>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Layer</th><th>Package</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>HTTP / Presentation</td><td><code>controller</code></td><td>Receives HTTP requests, validates, calls services, returns responses</td></tr>
+      <tr><td>Business Logic</td><td><code>service</code></td><td>All rules: encrypt, read-once check, expiry check, rate limit</td></tr>
+      <tr><td>Data Access</td><td><code>repository</code></td><td>JPA queries, pessimistic locks, bulk deletes</td></tr>
+      <tr><td>Data Model</td><td><code>entity</code></td><td>JPA entity mapping to database columns</td></tr>
+      <tr><td>Transfer Objects</td><td><code>dto</code></td><td>Validated request / clean response shapes</td></tr>
+      <tr><td>Configuration</td><td><code>config</code></td><td>Security rules, Redis bean, app properties binding</td></tr>
+      <tr><td>Error Handling</td><td><code>exception</code></td><td>Global error mapper → consistent JSON error responses</td></tr>
+      <tr><td>Background Jobs</td><td><code>job</code></td><td>Scheduled cleanup of expired notes</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ══════════════════ FLOW ══════════════════ -->
+<section id="flow" class="section">
+  <div class="page-title">Application <span>Flow</span></div>
+  <div class="page-sub"><span>Request lifecycle for every operation</span></div>
+
+  <h2>Creating a Note</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">Browser → POST /notes</div><div class="flow-desc">JSON body: <code>{ content, expiryHours }</code>. Validated by <code>@Valid</code> + <code>@NotBlank @Size(max=10000)</code>.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">NoteController.createNote()</div><div class="flow-desc">Calls <code>checkRateLimit(httpRequest)</code> → <code>RateLimitService.isAllowed(ip)</code>. If limit exceeded → HTTP 429.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">NoteService.createNote()</div><div class="flow-desc"><code>EncryptionService.generateIv()</code> → 12-byte SecureRandom IV. <code>EncryptionService.encrypt(content, iv)</code> → AES-256-GCM ciphertext. <code>UUID.randomUUID()</code> → token.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">4</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">NoteRepository.save(note)</div><div class="flow-desc"><code>@PrePersist</code> sets <code>createdAt</code>. Row inserted into <code>notes</code> table with <code>token</code>, <code>ciphertext</code>, <code>iv</code>, <code>expires_at</code>. <code>read_at</code> is NULL.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">5</div></div><div class="flow-body" style="padding-bottom:0;"><div class="flow-title">HTTP 201 → { token, message }</div><div class="flow-desc">Controller returns <code>CreateNoteResponse</code> with the UUID token. Browser displays it for copying.</div></div></div>
+  </div>
+
+  <h2>Reading a Note (Read-Once)</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">Browser → GET /notes/{token}</div><div class="flow-desc">Token is a UUID path variable. Rate limit checked first.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">NoteRepository.findByTokenForUpdate()</div><div class="flow-desc"><code>SELECT ... FOR UPDATE</code> — acquires a pessimistic write lock. Prevents two simultaneous reads from both seeing <code>read_at = null</code>.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">Guard checks</div><div class="flow-desc">Not found? → <code>NoteNotFoundException</code> (404). <code>readAt != null</code>? → <code>NoteAlreadyReadException</code> (410). Expired? → delete + 404.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">4</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">EncryptionService.decrypt()</div><div class="flow-desc">Uses in-memory <code>SecretKey</code> + stored IV. AES/GCM/NoPadding decryption. GCM auth tag verifies integrity.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">5</div></div><div class="flow-body" style="padding-bottom:0;"><div class="flow-title">Mark as read → HTTP 200</div><div class="flow-desc"><code>note.setReadAt(Instant.now())</code> → saved to DB. Returns <code>NoteResponse { token, content }</code>. Note is now permanently unreadable.</div></div></div>
+  </div>
+
+  <h2>Deleting a Note</h2>
+  <p>A <code>DELETE /notes/{token}</code> request goes through rate limiting, acquires the same pessimistic write lock via <code>findByTokenForUpdate</code>, and calls <code>noteRepository.delete(note)</code>. Returns <strong>HTTP 204 No Content</strong>.</p>
+
+  <h2>Expiry Cleanup (Background)</h2>
+  <p>Every 5 minutes, <code>ExpiryCleanupJob.purgeExpiredNotes()</code> fires and runs: <code>DELETE FROM notes WHERE expires_at &lt; now()</code>. This removes both unread-but-expired notes and already-read notes. Log message is printed only if at least one row was deleted.</p>
+</section>
+
+<!-- ══════════════════ FRONTEND ══════════════════ -->
+<section id="frontend" class="section">
+  <div class="page-title">Frontend <span>Flow</span></div>
+  <div class="page-sub"><span>index.html — single file, zero frameworks</span></div>
+
+  <p>The entire frontend is one file: <code>src/main/resources/static/index.html</code>. Spring Boot's static resource handler serves it at <code>/</code>. No React, no Vue, no build step — pure HTML, CSS, and vanilla JavaScript.</p>
+
+  <h2>UI Structure</h2>
+  <div class="card">
+    <div class="card-title">🖥️ Page Anatomy</div>
+    <p>Dark-themed single page. Header → badges (AES-256-GCM, Read-once, Zero knowledge) → two tab buttons → card area → footer.</p>
+    <p>Tab switching is handled by <code>switchTab('create')</code> / <code>switchTab('read')</code>, which toggle the <code>.hidden</code> CSS class on each card. No page reload, no router.</p>
+  </div>
+
+  <h2>Creating a Note (Browser)</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">User types + picks expiry</div><div class="flow-desc"><code>&lt;textarea id="note-content"&gt;</code> with <code>maxlength="10000"</code>. Live character counter via <code>updateChar()</code> — turns yellow at 9000+ chars. Expiry dropdown: 1h, 6h, 24h (default), 3d, 7d.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">createNote() called</div><div class="flow-desc">Button disables, shows spinner. Calls <code>fetch(`${BASE}/notes`, { method: 'POST', body: JSON.stringify({ content, expiryHours }) })</code>. <code>BASE = ''</code> → same origin.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">On success (res.ok)</div><div class="flow-desc">Displays <code>data.token</code> in <code>#token-display</code>. Clears the textarea. Shows result area with "Copy" button that uses the Clipboard API.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">4</div></div><div class="flow-body" style="padding-bottom:0;"><div class="flow-title">On failure</div><div class="flow-desc"><code>alert(data.message)</code> for API errors. Special alert if server is unreachable: "Make sure Spring Boot is running on port 8080."</div></div></div>
+  </div>
+
+  <h2>Reading a Note (Browser)</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">User pastes token</div><div class="flow-desc"><code>&lt;input id="token-input"&gt;</code> — plain text input for the UUID token.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">readNote() called</div><div class="flow-desc"><code>fetch(`${BASE}/notes/${encodeURIComponent(token)}`)</code> — GET request. <code>encodeURIComponent</code> handles any special characters in the token.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">3</div></div><div class="flow-body" style="padding-bottom:0;"><div class="flow-title">Status-based response handling</div><div class="flow-desc">
+      <strong>200 OK</strong> → shows decrypted content in <code>#note-content-out</code>, green status bar.<br>
+      <strong>410 Gone</strong> → amber "already read and destroyed".<br>
+      <strong>404 Not Found</strong> → red "expired or never existed".<br>
+      <strong>Network error</strong> → red "cannot reach server".
+    </div></div></div>
+  </div>
+
+  <h2>Why <code>BASE = ''</code>?</h2>
+  <p>The JavaScript sets <code>const BASE = ''</code>. This means <code>fetch(`${BASE}/notes`)</code> becomes <code>fetch('/notes')</code> — a relative URL that resolves to the same host and port as the page itself. Since Spring Boot serves both the HTML and the API, this works perfectly in development (<code>localhost:8080</code>) and production without hardcoding any URLs.</p>
+</section>
+
+<!-- ══════════════════ API ══════════════════ -->
+<section id="api" class="section">
+  <div class="page-title">API <span>Reference</span></div>
+  <div class="page-sub"><span>All endpoints, request/response shapes, status codes</span></div>
+
+  <h2>Base URL</h2>
+  <p>All API endpoints are relative to the server root. Default: <code>http://localhost:8080</code></p>
+
+  <h2>Endpoints</h2>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="method post">POST</span>
+      <span class="endpoint-path">/notes</span>
+    </div>
+    <div class="endpoint-body">
+      <p><strong>Purpose:</strong> Create a new encrypted note. Returns a one-time token.</p>
+      <p><strong>Request body:</strong></p>
+      <pre><code>{
+  <span class="str">"content"</span>: <span class="str">"Your secret message"</span>,   <span class="cm">// required, 1-10000 chars</span>
+  <span class="str">"expiryHours"</span>: <span class="num">24</span>                  <span class="cm">// optional, defaults to 24</span>
+}</code></pre>
+      <p><strong>Response 201 Created:</strong></p>
+      <pre><code>{
+  <span class="str">"token"</span>: <span class="str">"550e8400-e29b-41d4-a716-446655440000"</span>,
+  <span class="str">"message"</span>: <span class="str">"Note created. Share the token — it can only be read once."</span>
+}</code></pre>
+      <p><strong>Errors:</strong> 400 (blank or too long content) · 429 (rate limited)</p>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="method get">GET</span>
+      <span class="endpoint-path">/notes/{token}</span>
+    </div>
+    <div class="endpoint-body">
+      <p><strong>Purpose:</strong> Read and permanently destroy a note. Works exactly once.</p>
+      <p><strong>Path variable:</strong> <code>{token}</code> — UUID from the create response</p>
+      <p><strong>Response 200 OK:</strong></p>
+      <pre><code>{
+  <span class="str">"token"</span>: <span class="str">"550e8400-e29b-41d4-a716-446655440000"</span>,
+  <span class="str">"content"</span>: <span class="str">"Your secret message"</span>,
+  <span class="str">"expiresAt"</span>: <span class="kw">null</span>
+}</code></pre>
+      <p><strong>Errors:</strong> 404 (not found / expired) · 410 (already read) · 429 (rate limited) · 500 (decryption failure)</p>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="method del">DELETE</span>
+      <span class="endpoint-path">/notes/{token}</span>
+    </div>
+    <div class="endpoint-body">
+      <p><strong>Purpose:</strong> Manually delete a note before it's read or expires.</p>
+      <p><strong>Response:</strong> 204 No Content (empty body)</p>
+      <p><strong>Errors:</strong> 404 (not found) · 429 (rate limited)</p>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="method get">GET</span>
+      <span class="endpoint-path">/actuator/health</span>
+    </div>
+    <div class="endpoint-body">
+      <p><strong>Purpose:</strong> Spring Boot health check. Used by load balancers and monitoring tools.</p>
+      <p><strong>Response:</strong> <code>{ "status": "UP" }</code></p>
+    </div>
+  </div>
+
+  <h2>Error Response Format</h2>
+  <p>All API errors return a consistent JSON structure:</p>
+  <pre><code>{
+  <span class="str">"status"</span>: <span class="num">404</span>,
+  <span class="str">"error"</span>: <span class="str">"Not Found"</span>,
+  <span class="str">"message"</span>: <span class="str">"Note not found"</span>,
+  <span class="str">"timestamp"</span>: <span class="str">"2025-01-15T10:30:00.000Z"</span>
+}</code></pre>
+
+  <h2>Status Code Reference</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Code</th><th>Meaning</th><th>When returned</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill green">201</span></td><td>Created</td><td>Note successfully created</td></tr>
+      <tr><td><span class="pill green">200</span></td><td>OK</td><td>Note successfully read</td></tr>
+      <tr><td><span class="pill green">204</span></td><td>No Content</td><td>Note successfully deleted</td></tr>
+      <tr><td><span class="pill amber">400</span></td><td>Bad Request</td><td>Validation failed (blank/too long content)</td></tr>
+      <tr><td><span class="pill red">404</span></td><td>Not Found</td><td>Token doesn't exist or note expired</td></tr>
+      <tr><td><span class="pill red">410</span></td><td>Gone</td><td>Note already read and destroyed</td></tr>
+      <tr><td><span class="pill red">429</span></td><td>Too Many Requests</td><td>Rate limit exceeded (10 req/min per IP)</td></tr>
+      <tr><td><span class="pill red">500</span></td><td>Internal Error</td><td>Unexpected server error (e.g. decryption failure)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ══════════════════ DATABASE ══════════════════ -->
+<section id="database" class="section">
+  <div class="page-title">Database <span>Design</span></div>
+  <div class="page-sub"><span>PostgreSQL schema, columns, indexes, and JPA mapping</span></div>
+
+  <h2>The notes Table</h2>
+
+  <div class="schema-table">
+    <div class="schema-title">📋 notes</div>
+    <div class="schema-row">
+      <div class="schema-col col-name">id</div>
+      <div class="schema-col col-type">BIGSERIAL PK</div>
+      <div class="schema-col col-desc">Auto-incrementing internal primary key. Never exposed to users.</div>
+    </div>
+    <div class="schema-row">
+      <div class="schema-col col-name">token</div>
+      <div class="schema-col col-type">UUID NOT NULL UNIQUE</div>
+      <div class="schema-col col-desc">The shareable token given to users. Indexed for fast lookup.</div>
+    </div>
+    <div class="schema-row">
+      <div class="schema-col col-name">ciphertext</div>
+      <div class="schema-col col-type">BYTEA NOT NULL</div>
+      <div class="schema-col col-desc">AES-GCM encrypted content + 16-byte auth tag. Raw binary.</div>
+    </div>
+    <div class="schema-row">
+      <div class="schema-col col-name">iv</div>
+      <div class="schema-col col-type">BYTEA NOT NULL</div>
+      <div class="schema-col col-desc">12-byte GCM initialization vector. Unique per note.</div>
+    </div>
+    <div class="schema-row">
+      <div class="schema-col col-name">created_at</div>
+      <div class="schema-col col-type">TIMESTAMPTZ NOT NULL</div>
+      <div class="schema-col col-desc">Set by @PrePersist. Not updatable. Timezone-aware.</div>
+    </div>
+    <div class="schema-row">
+      <div class="schema-col col-name">expires_at</div>
+      <div class="schema-col col-type">TIMESTAMPTZ NOT NULL</div>
+      <div class="schema-col col-desc">When the note becomes invalid. Indexed for cleanup queries.</div>
+    </div>
+    <div class="schema-row">
+      <div class="schema-col col-name">read_at</div>
+      <div class="schema-col col-type">TIMESTAMPTZ NULL</div>
+      <div class="schema-col col-desc">NULL = unread. Set to now() on first read. The read-once flag.</div>
+    </div>
+  </div>
+
+  <h2>Indexes</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Index name</th><th>Column</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>idx_notes_token</code></td><td><code>token</code></td><td>Fast UUID lookup for read/delete operations</td></tr>
+      <tr><td><code>idx_notes_expires_at</code></td><td><code>expires_at</code></td><td>Efficient range scan for cleanup job: <code>WHERE expires_at &lt; now()</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Read-Once Logic</h2>
+  <p>The <code>read_at</code> column is the key to the read-once guarantee. When a note is first created, <code>read_at</code> is <code>NULL</code>. <code>NoteService.readOnce()</code> checks: <code>if (note.getReadAt() != null) throw new NoteAlreadyReadException()</code>. If not null → 410 Gone. On successful first read, <code>note.setReadAt(Instant.now())</code> is persisted.</p>
+
+  <div class="alert info">
+    <span class="alert-icon">ℹ️</span>
+    <p>Notes are <strong>NOT immediately deleted</strong> after reading. The row is kept with <code>read_at</code> stamped. The <code>ExpiryCleanupJob</code> will eventually delete it when it also checks the expiry time.</p>
+  </div>
+
+  <h2>JPA Entity Mapping</h2>
+  <pre><code><span class="an">@Entity</span>
+<span class="an">@Table</span>(name = <span class="str">"notes"</span>)
+<span class="kw">public class</span> <span class="cl">Note</span> {
+
+    <span class="an">@Id @GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="kw">private</span> Long id;           <span class="cm">// BIGSERIAL PRIMARY KEY</span>
+
+    <span class="an">@Column</span>(nullable = <span class="kw">false</span>, unique = <span class="kw">true</span>)
+    <span class="kw">private</span> UUID token;        <span class="cm">// UUID UNIQUE</span>
+
+    <span class="an">@Column</span>(nullable = <span class="kw">false</span>)
+    <span class="kw">private</span> <span class="kw">byte</span>[] ciphertext; <span class="cm">// BYTEA</span>
+
+    <span class="an">@Column</span>(nullable = <span class="kw">false</span>)
+    <span class="kw">private</span> <span class="kw">byte</span>[] iv;          <span class="cm">// BYTEA</span>
+
+    <span class="an">@Column</span>(nullable = <span class="kw">false</span>, updatable = <span class="kw">false</span>)
+    <span class="kw">private</span> Instant createdAt; <span class="cm">// TIMESTAMPTZ (set by @PrePersist)</span>
+
+    <span class="an">@Column</span>(nullable = <span class="kw">false</span>)
+    <span class="kw">private</span> Instant expiresAt; <span class="cm">// TIMESTAMPTZ</span>
+
+    <span class="an">@Column</span>
+    <span class="kw">private</span> Instant readAt;    <span class="cm">// TIMESTAMPTZ NULL — the read-once flag</span>
+
+    <span class="an">@PrePersist</span>
+    <span class="kw">void</span> <span class="fn">prePersist</span>() { <span class="kw">this</span>.createdAt = Instant.now(); }
+}</code></pre>
+</section>
+
+<!-- ══════════════════ ENCRYPTION ══════════════════ -->
+<section id="encryption" class="section">
+  <div class="page-title">Encryption <span>Deep Dive</span></div>
+  <div class="page-sub"><span>AES-256-GCM — authenticated encryption</span></div>
+
+  <h2>Algorithm: AES/GCM/NoPadding</h2>
+  <p><strong>AES (Advanced Encryption Standard)</strong> is the world's most widely used symmetric encryption algorithm. DropNote uses a 256-bit key — the strongest variant.</p>
+  <p><strong>GCM (Galois/Counter Mode)</strong> is special: it's not just encryption, it's <em>authenticated encryption</em>. It produces both a ciphertext AND a 128-bit authentication tag. When decrypting, if the ciphertext has been tampered with even by one bit, decryption throws an exception. This is better than plain AES-CBC which only encrypts without integrity protection.</p>
+
+  <div class="card">
+    <div class="card-title">🔐 Why GCM beats CBC</div>
+    <p><strong>CBC</strong> (Cipher Block Chaining): Encrypts only. An attacker can silently modify ciphertext — you won't know. Needs padding (hence padding oracle attacks).</p>
+    <p><strong>GCM</strong>: Encrypts + authenticates. Tampering detected on decryption. No padding needed. Faster. IV reuse is catastrophic though (see warning below).</p>
+  </div>
+
+  <h2>IV (Initialization Vector) Generation</h2>
+  <pre><code><span class="kw">private static final int</span> IV_LENGTH = <span class="num">12</span>; <span class="cm">// NIST recommended for GCM</span>
+
+<span class="kw">public</span> <span class="kw">byte</span>[] <span class="fn">generateIv</span>() {
+    <span class="kw">byte</span>[] iv = <span class="kw">new</span> <span class="kw">byte</span>[IV_LENGTH];
+    <span class="kw">new</span> SecureRandom().<span class="fn">nextBytes</span>(iv); <span class="cm">// cryptographically random</span>
+    <span class="kw">return</span> iv;
+}</code></pre>
+  <p>Every note gets a <strong>fresh, unique, cryptographically random 12-byte IV</strong>. This is critical — reusing an IV with the same key in GCM mode leaks the XOR of plaintexts and completely destroys security.</p>
+
+  <h2>Encryption Process</h2>
+  <pre><code><span class="kw">public</span> <span class="kw">byte</span>[] <span class="fn">encrypt</span>(String plaintext, <span class="kw">byte</span>[] iv) <span class="kw">throws</span> Exception {
+    Cipher cipher = Cipher.<span class="fn">getInstance</span>(<span class="str">"AES/GCM/NoPadding"</span>);
+    GCMParameterSpec paramSpec = <span class="kw">new</span> <span class="cl">GCMParameterSpec</span>(<span class="num">128</span>, iv); <span class="cm">// 128-bit auth tag</span>
+    cipher.<span class="fn">init</span>(Cipher.ENCRYPT_MODE, secretKey, paramSpec);
+    <span class="kw">return</span> cipher.<span class="fn">doFinal</span>(plaintext.<span class="fn">getBytes</span>()); <span class="cm">// ciphertext + 16-byte tag appended</span>
+}</code></pre>
+
+  <h2>Decryption Process</h2>
+  <pre><code><span class="kw">public</span> String <span class="fn">decrypt</span>(<span class="kw">byte</span>[] ciphertext, <span class="kw">byte</span>[] iv) <span class="kw">throws</span> Exception {
+    Cipher cipher = Cipher.<span class="fn">getInstance</span>(<span class="str">"AES/GCM/NoPadding"</span>);
+    cipher.<span class="fn">init</span>(Cipher.DECRYPT_MODE, secretKey, <span class="kw">new</span> <span class="cl">GCMParameterSpec</span>(<span class="num">128</span>, iv));
+    <span class="kw">return new</span> String(cipher.<span class="fn">doFinal</span>(ciphertext)); <span class="cm">// throws AEADBadTagException if tampered</span>
+}</code></pre>
+
+  <h2>What's stored in the database</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Column</th><th>Contents</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td><code>iv</code></td><td>12 random bytes</td><td>12 bytes</td></tr>
+      <tr><td><code>ciphertext</code></td><td>Encrypted plaintext + 16-byte GCM auth tag</td><td>plaintext_len + 16 bytes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="alert danger">
+    <span class="alert-icon">🚨</span>
+    <p><strong>Critical Production Bug:</strong> The <code>SecretKey</code> is generated in memory at app startup (<code>KeyGenerator.generateKey()</code>) and never persisted. A server restart means the key is lost and all existing notes become permanently undecryptable. This must be fixed before any real-world use.</p>
+  </div>
+
+  <h3>How to fix it</h3>
+  <pre><code><span class="cm">// Load key from environment variable instead of generating:</span>
+<span class="kw">public</span> <span class="cl">EncryptionService</span>() {
+    String base64Key = System.<span class="fn">getenv</span>(<span class="str">"DROPNOTE_SECRET_KEY"</span>); <span class="cm">// base64-encoded 32 bytes</span>
+    <span class="kw">byte</span>[] keyBytes = Base64.getDecoder().<span class="fn">decode</span>(base64Key);
+    <span class="kw">this</span>.secretKey = <span class="kw">new</span> <span class="cl">SecretKeySpec</span>(keyBytes, <span class="str">"AES"</span>);
+}</code></pre>
+</section>
+
+<!-- ══════════════════ SECURITY ══════════════════ -->
+<section id="security" class="section">
+  <div class="page-title">Security <span>Config</span></div>
+  <div class="page-sub"><span>Spring Security, CSRF, CORS, session policy</span></div>
+
+  <h2>SecurityConfig.java</h2>
+  <pre><code><span class="fn">http</span>
+    .<span class="fn">csrf</span>(AbstractHttpConfigurer::disable)          <span class="cm">// No sessions = no CSRF risk</span>
+    .<span class="fn">cors</span>(cors -> cors.<span class="fn">configurationSource</span>(...))    <span class="cm">// CORS config below</span>
+    .<span class="fn">sessionManagement</span>(s -> s.sessionCreationPolicy(
+        SessionCreationPolicy.STATELESS))            <span class="cm">// No session cookies created</span>
+    .<span class="fn">authorizeHttpRequests</span>(auth -> auth
+        .<span class="fn">requestMatchers</span>(<span class="str">"/"</span>, <span class="str">"/index.html"</span>, <span class="str">"/error"</span>).<span class="fn">permitAll</span>()
+        .<span class="fn">requestMatchers</span>(<span class="str">"/actuator/health"</span>).<span class="fn">permitAll</span>()
+        .<span class="fn">requestMatchers</span>(<span class="str">"/notes/**"</span>).<span class="fn">permitAll</span>()
+        .<span class="fn">anyRequest</span>().<span class="fn">authenticated</span>()
+    );</code></pre>
+
+  <h2>Configuration Explained</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>CSRF</td><td>Disabled</td><td>CSRF exploits session cookies. This API is stateless — no cookies, no CSRF risk.</td></tr>
+      <tr><td>Session</td><td>STATELESS</td><td>Spring Security never creates an HTTP session. Each request is independent.</td></tr>
+      <tr><td>CORS origins</td><td><code>*</code> (all)</td><td>⚠️ Development convenience. Lock to your domain in production.</td></tr>
+      <tr><td>CORS methods</td><td>GET, POST, DELETE</td><td>Only the three methods this API uses.</td></tr>
+      <tr><td>Public endpoints</td><td><code>/notes/**</code>, <code>/</code>, <code>/actuator/health</code></td><td>The app is anonymous — no login required by design.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Security Strengths</h2>
+  <div class="pill-row">
+    <span class="pill green">AES-256-GCM with auth tag</span>
+    <span class="pill green">Unique IV per note</span>
+    <span class="pill green">Pessimistic DB lock (no double-read)</span>
+    <span class="pill green">UUID tokens (unguessable)</span>
+    <span class="pill green">Stateless — no session attacks</span>
+    <span class="pill green">Rate limiting (DDoS protection)</span>
+  </div>
+
+  <h2>Security Weaknesses (Production Risks)</h2>
+  <div class="alert danger">
+    <span class="alert-icon">🚨</span>
+    <p><strong>In-memory encryption key:</strong> Key lost on restart. All notes become permanently unreadable after a server restart.</p>
+  </div>
+  <div class="alert warn">
+    <span class="alert-icon">⚠️</span>
+    <p><strong>CORS wildcard (<code>*</code>):</strong> Any website can call this API from a user's browser. Should be locked to specific origins in production.</p>
+  </div>
+  <div class="alert warn">
+    <span class="alert-icon">⚠️</span>
+    <p><strong>Hardcoded DB credentials:</strong> <code>username: vidhan / password: vidhan</code> in <code>application.yaml</code>. Use environment variables: <code>${DB_PASSWORD}</code>.</p>
+  </div>
+  <div class="alert warn">
+    <span class="alert-icon">⚠️</span>
+    <p><strong>IP rate limiting via <code>getRemoteAddr()</code>:</strong> Behind a load balancer, all requests appear to come from the same IP. Should use <code>X-Forwarded-For</code> header.</p>
+  </div>
+  <div class="alert info">
+    <span class="alert-icon">ℹ️</span>
+    <p><strong>No auth on DELETE endpoint:</strong> Anyone who knows (or brute-forces) a token can delete a note before the recipient reads it.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ RATE LIMITING ══════════════════ -->
+<section id="ratelimit" class="section">
+  <div class="page-title">Rate <span>Limiting</span></div>
+  <div class="page-sub"><span>Redis-backed per-IP fixed window counter</span></div>
+
+  <h2>How It Works</h2>
+  <pre><code><span class="kw">public boolean</span> <span class="fn">isAllowed</span>(String ip) {
+    String key = <span class="str">"rate:"</span> + ip;       <span class="cm">// e.g. "rate:192.168.1.1"</span>
+    <span class="kw">int</span> capacity = appProperties.getRateLimit().<span class="fn">getCapacity</span>(); <span class="cm">// default: 10</span>
+
+    Long current = redisTemplate.opsForValue().<span class="fn">increment</span>(key); <span class="cm">// atomic INCR</span>
+
+    <span class="kw">if</span> (current == <span class="kw">null</span>) <span class="kw">return false</span>; <span class="cm">// Redis down → block all</span>
+
+    <span class="kw">if</span> (current == <span class="num">1</span>) {               <span class="cm">// First request in window</span>
+        redisTemplate.<span class="fn">expire</span>(key, Duration.ofMinutes(<span class="num">1</span>)); <span class="cm">// set 1-min TTL</span>
+    }
+
+    <span class="kw">return</span> current <= capacity;      <span class="cm">// allow if within limit</span>
+}</code></pre>
+
+  <h2>Algorithm: Fixed Window Counter</h2>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">1</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">Request arrives</div><div class="flow-desc">Controller extracts IP via <code>request.getRemoteAddr()</code> and calls <code>rateLimitService.isAllowed(ip)</code>.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">2</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">Redis INCR is atomic</div><div class="flow-desc">Redis increments key <code>rate:{ip}</code> and returns the new value in one indivisible operation — no race conditions.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">3</div><div class="flow-connector"></div></div><div class="flow-body"><div class="flow-title">First request sets TTL</div><div class="flow-desc">When count == 1 (key just created), a 1-minute expiry is set. After 1 minute, the key disappears and the counter resets automatically.</div></div></div>
+    <div class="flow-step"><div class="flow-line"><div class="flow-num">4</div></div><div class="flow-body" style="padding-bottom:0;"><div class="flow-title">Limit check</div><div class="flow-desc">If count ≤ 10: request allowed. If count > 10: returns <code>false</code> → controller throws HTTP 429.</div></div></div>
+  </div>
+
+  <h2>Configuration</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Config key</th><th>Default</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>app.rate-limit.capacity</code></td><td>10</td><td>Max requests per IP per minute</td></tr>
+      <tr><td><code>app.rate-limit.refill-per-minute</code></td><td>5</td><td>⚠️ Declared but UNUSED — no token bucket implemented</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Known Limitations</h2>
+  <div class="alert warn">
+    <span class="alert-icon">⚠️</span>
+    <p><strong>Fixed window edge case:</strong> A client can make 10 requests at 0:59 and 10 more at 1:01 — 20 requests in 2 seconds. A sliding window or token bucket would prevent this.</p>
+  </div>
+  <div class="alert warn">
+    <span class="alert-icon">⚠️</span>
+    <p><strong><code>refillPerMinute</code> is unused:</strong> The config key exists but <code>RateLimitService</code> never reads it. The intended token-bucket refill logic was never implemented.</p>
+  </div>
+  <div class="alert warn">
+    <span class="alert-icon">⚠️</span>
+    <p><strong>Redis failure = total outage:</strong> If Redis is down, <code>increment()</code> returns <code>null</code> and <code>isAllowed</code> returns <code>false</code> — all requests are blocked. A fail-open strategy should be considered.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ EXCEPTIONS ══════════════════ -->
+<section id="exceptions" class="section">
+  <div class="page-title">Exception <span>Handling</span></div>
+  <div class="page-sub"><span>Global error mapper — consistent JSON for every error</span></div>
+
+  <h2>GlobalExceptionHandler</h2>
+  <p><code>@RestControllerAdvice</code> intercepts all exceptions thrown from any <code>@RestController</code> and converts them to structured JSON responses.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Exception</th><th>HTTP</th><th>Message</th></tr></thead>
+    <tbody>
+      <tr><td><code>NoteNotFoundException</code></td><td><span class="pill red">404</span></td><td>"Note not found"</td></tr>
+      <tr><td><code>NoteAlreadyReadException</code></td><td><span class="pill red">410</span></td><td>"Note has already been read"</td></tr>
+      <tr><td><code>MethodArgumentNotValidException</code></td><td><span class="pill amber">400</span></td><td>"content: Content must not be blank" (first field error)</td></tr>
+      <tr><td><code>Exception</code> (catch-all)</td><td><span class="pill red">500</span></td><td>"Something went wrong"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Error Body Format</h2>
+  <pre><code><span class="kw">private</span> Map&lt;String, Object&gt; <span class="fn">errorBody</span>(HttpStatus status, String message) {
+    <span class="kw">return</span> Map.<span class="fn">of</span>(
+        <span class="str">"status"</span>,    status.<span class="fn">value</span>(),          <span class="cm">// e.g. 404</span>
+        <span class="str">"error"</span>,     status.<span class="fn">getReasonPhrase</span>(), <span class="cm">// e.g. "Not Found"</span>
+        <span class="str">"message"</span>,   message,                  <span class="cm">// human-readable reason</span>
+        <span class="str">"timestamp"</span>, Instant.<span class="fn">now</span>().<span class="fn">toString</span>()   <span class="cm">// ISO-8601</span>
+    );
+}</code></pre>
+
+  <h2>Why 410 and not 404 for read notes?</h2>
+  <p><strong>404 Not Found</strong> means "this resource never existed or we can't confirm it did." <strong>410 Gone</strong> means "this resource existed but has been permanently removed." Using 410 is semantically precise — it tells the client the note <em>did</em> exist but was consumed. The frontend uses this distinction to show different messages to the user.</p>
+
+  <div class="alert info">
+    <span class="alert-icon">ℹ️</span>
+    <p>Rate limit errors (429) come from <code>ResponseStatusException</code> thrown in the controller. These bypass <code>GlobalExceptionHandler</code> — Spring handles them directly and they don't use the <code>errorBody</code> format.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ JOBS ══════════════════ -->
+<section id="jobs" class="section">
+  <div class="page-title">Scheduled <span>Jobs</span></div>
+  <div class="page-sub"><span>Background cleanup of expired notes</span></div>
+
+  <h2>ExpiryCleanupJob</h2>
+  <pre><code><span class="an">@Slf4j</span>
+<span class="an">@Component</span>
+<span class="an">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="cl">ExpiryCleanupJob</span> {
+
+    <span class="kw">private final</span> <span class="cl">NoteRepository</span> noteRepository;
+
+    <span class="an">@Scheduled</span>(fixedDelay = <span class="num">300_000</span>) <span class="cm">// 5 minutes after last run completes</span>
+    <span class="an">@Transactional</span>
+    <span class="kw">public void</span> <span class="fn">purgeExpiredNotes</span>() {
+        <span class="kw">int</span> deleted = noteRepository.<span class="fn">deleteAllExpired</span>(Instant.<span class="fn">now</span>());
+        <span class="kw">if</span> (deleted > <span class="num">0</span>) {
+            log.<span class="fn">info</span>(<span class="str">"Cleanup job purged {} expired note(s)"</span>, deleted);
+        }
+    }
+}</code></pre>
+
+  <h2>Key Details</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Property</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Schedule type</td><td><code>fixedDelay</code> — waits 5 min after previous completion</td></tr>
+      <tr><td>SQL executed</td><td><code>DELETE FROM notes WHERE expires_at &lt; :now</code></td></tr>
+      <tr><td>Activation</td><td><code>@EnableScheduling</code> on <code>DropnoteApplication</code></td></tr>
+      <tr><td>Transaction</td><td><code>@Transactional</code> — delete is atomic</td></tr>
+      <tr><td>Logging</td><td>Only logs if <code>deleted &gt; 0</code> — no noise when nothing to clean</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Edge Cases</h2>
+  <div class="card">
+    <div class="card-title">⚠️ Notes with expires_at = now()</div>
+    <p>The query uses <code>&lt;</code> (strict less-than), not <code>&lt;=</code>. Notes expiring at exactly the current millisecond are NOT deleted in this run — they'll be caught in the next cycle.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🔄 App downtime recovery</div>
+    <p>If the app is down for hours and many notes expire, the first cleanup run after restart will delete them all in one bulk DELETE. No manual intervention needed.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">📦 No batching</div>
+    <p>The delete is a single unbounded bulk query. If millions of notes expire simultaneously, this could be a slow operation. Batched deletes (e.g., 1000 at a time) would be safer for high-volume scenarios.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ CONFIG ══════════════════ -->
+<section id="config" class="section">
+  <div class="page-title">Configuration <span>Reference</span></div>
+  <div class="page-sub"><span>application.yaml — annotated</span></div>
+
+  <pre><code>spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dropnote
+    username: vidhan
+    password: vidhan     <span class="cm"># ⚠️ hardcoded — use ${DB_PASSWORD} in prod</span>
+
+  jpa:
+    hibernate:
+      ddl-auto: none     <span class="cm"># Hibernate won't touch the schema — Flyway manages it</span>
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true <span class="cm"># Pretty-print SQL in logs (if show-sql: true)</span>
+
+  flyway:
+    enabled: false       <span class="cm"># ⚠️ Disabled — enable for automatic migrations on startup</span>
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379          <span class="cm"># Default Redis port</span>
+
+  threads:
+    virtual:
+      enabled: true       <span class="cm"># Java 21 virtual threads — better I/O concurrency</span>
+
+server:
+  address: 0.0.0.0       <span class="cm"># Listen on all interfaces (needed for Docker/cloud)</span>
+  port: 8080
+
+app:
+  note:
+    default-expiry-hours: 24    <span class="cm"># Used when expiryHours is null in request</span>
+    max-content-length: 10000   <span class="cm"># @Size validation limit on content field</span>
+  rate-limit:
+    capacity: 10                <span class="cm"># Max requests per IP per minute</span>
+    refill-per-minute: 5        <span class="cm"># ⚠️ Declared but UNUSED in RateLimitService</span></code></pre>
+
+  <h2>AppProperties.java Binding</h2>
+  <p>The <code>app.*</code> section is bound via <code>@ConfigurationProperties(prefix = "app")</code> to the <code>AppProperties</code> class with two nested static classes: <code>Note</code> (for <code>app.note.*</code>) and <code>RateLimit</code> (for <code>app.rate-limit.*</code>). This gives type-safe access throughout the app without string-based property lookups.</p>
+</section>
+
+<!-- ══════════════════ CLASSES ══════════════════ -->
+<section id="classes" class="section">
+  <div class="page-title">Class <span>Reference</span></div>
+  <div class="page-sub"><span>Every Java class — purpose, annotations, key methods</span></div>
+
+  <div class="card">
+    <div class="card-title">☕ DropnoteApplication</div>
+    <p><code>@SpringBootApplication @EnableScheduling</code> — Entry point. <code>main()</code> calls <code>SpringApplication.run()</code>. <code>@EnableScheduling</code> activates <code>@Scheduled</code> on <code>ExpiryCleanupJob</code>.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ AppProperties</div>
+    <p><code>@Component @ConfigurationProperties(prefix = "app")</code> — Type-safe config binding. Inner classes <code>Note</code> and <code>RateLimit</code> hold note and rate-limit settings. Injected anywhere needed.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ RedisConfig</div>
+    <p><code>@Configuration</code> — Declares a <code>StringRedisTemplate</code> bean wired to the auto-configured Redis connection factory. Used by <code>RateLimitService</code> for atomic counter operations.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ SecurityConfig</div>
+    <p><code>@Configuration @EnableWebSecurity</code> — Configures the Spring Security filter chain. Disables CSRF, sets up CORS, declares stateless sessions, and allows all <code>/notes/**</code> requests publicly.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ NoteController</div>
+    <p><code>@RestController @RequestMapping("/notes")</code> — Three endpoints: <code>createNote()</code> (POST), <code>readNote()</code> (GET/{token}), <code>deleteNote()</code> (DELETE/{token}). All call <code>checkRateLimit()</code> first via private helper.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ NoteService</div>
+    <p><code>@Service</code> — Core business logic. <code>createNote()</code>: generate IV → encrypt → build Note entity → save. <code>readOnce()</code>: pessimistic lock → check readAt → check expiry → decrypt → stamp readAt. <code>deleteNote()</code>: pessimistic lock → delete.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ EncryptionService</div>
+    <p><code>@Service</code> — AES-256-GCM. Constructor generates in-memory key (⚠️ production risk). <code>generateIv()</code>: 12-byte SecureRandom. <code>encrypt(plaintext, iv)</code>: returns ciphertext+tag. <code>decrypt(ciphertext, iv)</code>: returns plaintext.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ RateLimitService</div>
+    <p><code>@Service</code> — <code>isAllowed(ip)</code>: Redis INCR on key <code>rate:{ip}</code>. Sets 1-min TTL on first call. Returns <code>true</code> if count ≤ capacity (10).</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ NoteRepository</div>
+    <p>Extends <code>JpaRepository&lt;Note, Long&gt;</code>. <code>findByTokenForUpdate()</code>: <code>@Lock(PESSIMISTIC_WRITE)</code> — SELECT FOR UPDATE. <code>deleteAllExpired(now)</code>: <code>@Modifying</code> bulk JPQL delete by expiry time.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ Note (Entity)</div>
+    <p><code>@Entity @Table("notes")</code> — Maps all 7 columns. <code>@PrePersist</code> sets <code>createdAt</code>. <code>@Builder</code> (Lombok) for fluent construction in <code>NoteService</code>.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ GlobalExceptionHandler</div>
+    <p><code>@RestControllerAdvice</code> — Handles 4 exception types with consistent <code>errorBody()</code> format: 404, 410, 400 (validation), 500 (catch-all).</p>
+  </div>
+  <div class="card">
+    <div class="card-title">☕ ExpiryCleanupJob</div>
+    <p><code>@Component</code> — <code>@Scheduled(fixedDelay=300_000)</code> runs every 5 min. Bulk deletes expired notes. <code>@Slf4j</code> logs count only if > 0.</p>
+  </div>
+</section>
+
+<!-- ══════════════════ VIVA ══════════════════ -->
+<section id="viva" class="section">
+  <div class="page-title">Interview <span>Q&A</span></div>
+  <div class="page-sub"><span>Click each question to reveal the answer</span></div>
+
+  <h2>Spring Boot & Architecture</h2>
+
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What is <code>@SpringBootApplication</code>? <span class="arrow">▶</span></div>
+    <div class="qa-a">It's a meta-annotation combining three annotations: <code>@Configuration</code> (marks the class as a config source), <code>@EnableAutoConfiguration</code> (tells Spring Boot to auto-configure beans based on the classpath), and <code>@ComponentScan</code> (scans the package and sub-packages for components). It's the starting point for any Spring Boot app.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is <code>@EnableScheduling</code> needed? <span class="arrow">▶</span></div>
+    <div class="qa-a">Without <code>@EnableScheduling</code> on a <code>@Configuration</code> class, Spring ignores all <code>@Scheduled</code> annotations. It must be present to activate the scheduling infrastructure. In DropNote it's placed on <code>DropnoteApplication</code> itself.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What are virtual threads and why are they enabled? <span class="arrow">▶</span></div>
+    <div class="qa-a">Java 21 virtual threads are lightweight threads managed by the JVM rather than the OS. They are cheap to create (millions can coexist). With <code>spring.threads.virtual.enabled: true</code>, Spring Boot uses virtual threads for request handling, allowing the server to handle many more concurrent I/O-bound requests (like DB calls) without the overhead of OS thread pools.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What is the role of DTOs vs Entities? <span class="arrow">▶</span></div>
+    <div class="qa-a">Entities (<code>Note.java</code>) represent the database structure and are managed by JPA — they should not be directly exposed to external callers. DTOs (Data Transfer Objects like <code>CreateNoteRequest</code>, <code>NoteResponse</code>) are the "public API shape" — they carry only what needs to go in or out. This separation prevents accidentally exposing internal fields (like raw ciphertext or IV to clients).</div>
+  </div>
+
+  <h2>Database & JPA</h2>
+
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is <code>PESSIMISTIC_WRITE</code> lock used? <span class="arrow">▶</span></div>
+    <div class="qa-a">To prevent the race condition where two clients read the same note simultaneously. Without the lock: both requests could read <code>readAt == null</code>, both decrypt, and both get the content — violating read-once. With <code>PESSIMISTIC_WRITE</code>, the first transaction locks the row. The second must wait. By the time it proceeds, <code>readAt</code> is set and it throws <code>NoteAlreadyReadException</code>. The generated SQL is <code>SELECT ... FOR UPDATE</code>.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is ciphertext stored as <code>BYTEA</code>? <span class="arrow">▶</span></div>
+    <div class="qa-a">AES-GCM output is raw binary data — arbitrary bytes that may not form valid UTF-8 text. Storing binary as text (e.g., <code>TEXT</code>) would corrupt the data. <code>BYTEA</code> is PostgreSQL's binary type that stores arbitrary byte arrays without any encoding interpretation. Java's <code>byte[]</code> maps to it naturally via Hibernate.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What does <code>@PrePersist</code> do? <span class="arrow">▶</span></div>
+    <div class="qa-a">It marks a method to be called by JPA just before an entity is first inserted into the database (<em>persisted</em>). In <code>Note.java</code>, <code>prePersist()</code> sets <code>this.createdAt = Instant.now()</code>. This means the application doesn't need to manually set the creation timestamp — JPA handles it automatically. Combined with <code>updatable = false</code> on the column, it can never be changed after creation.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why <code>ddl-auto: none</code> instead of <code>validate</code> or <code>update</code>? <span class="arrow">▶</span></div>
+    <div class="qa-a">Because Flyway manages the schema. <code>validate</code> would make Hibernate check if the entity matches the schema on startup — good for catching mismatches. <code>update</code> would let Hibernate auto-alter the DB — dangerous in production. <code>none</code> tells Hibernate to stay completely out of schema management. Flyway's SQL migrations are the single source of truth.</div>
+  </div>
+
+  <h2>Encryption</h2>
+
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is GCM better than CBC mode? <span class="arrow">▶</span></div>
+    <div class="qa-a">GCM is <em>authenticated encryption</em> — it encrypts AND produces an authentication tag. If anyone modifies the ciphertext in the database, decryption will fail with an <code>AEADBadTagException</code>. CBC only encrypts — you need a separate HMAC to detect tampering. GCM also doesn't need padding, making it immune to padding oracle attacks. The downside: IV reuse with the same key in GCM is catastrophic, so each note gets a unique IV.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What is the biggest bug in <code>EncryptionService</code>? <span class="arrow">▶</span></div>
+    <div class="qa-a">The <code>SecretKey</code> is generated fresh in the constructor using <code>KeyGenerator.generateKey()</code> and is never saved anywhere. It lives only in JVM memory. When the server restarts, the key is lost and every existing note in the database becomes permanently unreadable — there is no way to recover them. The fix: load the key from a persistent, secure source like an environment variable (<code>System.getenv("DROPNOTE_SECRET_KEY")</code>) or a secrets manager.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is the IV 12 bytes? <span class="arrow">▶</span></div>
+    <div class="qa-a">NIST recommends 96-bit (12-byte) IVs for GCM. This size is internally optimal for the GCM algorithm — for other sizes, additional processing is needed. Using <code>SecureRandom</code> to generate it ensures it's cryptographically unpredictable, which is required for GCM security.</div>
+  </div>
+
+  <h2>Redis & Rate Limiting</h2>
+
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why use Redis for rate limiting instead of an in-memory map? <span class="arrow">▶</span></div>
+    <div class="qa-a">An in-memory <code>ConcurrentHashMap</code> would work for a single instance but breaks with multiple server instances — each would have its own separate counter. Redis is shared across all instances, so rate limiting works correctly in a horizontally scaled deployment. Redis <code>INCR</code> is also atomic, preventing race conditions that a plain HashMap would have.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What is the fixed window problem with the current rate limiter? <span class="arrow">▶</span></div>
+    <div class="qa-a">A fixed window resets at a fixed time boundary. A client can make 10 requests at 0:59 (end of window 1) and 10 more at 1:01 (start of window 2), sending 20 requests in just 2 seconds. A sliding window algorithm tracks the last 60 seconds rolling — it would limit this to 10 per any 60-second period. A token bucket (the intended design with <code>refillPerMinute</code>) would also handle bursts more gracefully.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">What happens if Redis goes down? <span class="arrow">▶</span></div>
+    <div class="qa-a">The <code>increment()</code> call will throw an exception or return null. The current code checks <code>if (current == null) return false</code> — which means all requests are treated as rate-limited and the API becomes inaccessible. A fail-open strategy (return <code>true</code> when Redis is unavailable) would keep the API running at the cost of no rate limiting. Which is better depends on the threat model.</div>
+  </div>
+
+  <h2>Security</h2>
+
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is CSRF disabled? <span class="arrow">▶</span></div>
+    <div class="qa-a">CSRF (Cross-Site Request Forgery) attacks work by tricking a logged-in user's browser into making requests using their session cookie. Since DropNote uses <code>SessionCreationPolicy.STATELESS</code> — no session cookies are created — there is nothing for CSRF to exploit. The attack vector doesn't apply. Keeping CSRF protection would just add unnecessary complexity without security benefit.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why is CORS set to allow all origins (<code>*</code>)? Is this safe? <span class="arrow">▶</span></div>
+    <div class="qa-a">The wildcard is a development convenience that allows any website to call the API from a browser. It's fine for local development. In production it's a risk: a malicious website could embed JavaScript that silently sends notes or tokens on behalf of users visiting that site. It should be locked to <code>List.of("https://yourdomain.com")</code> in production.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Can this app scale horizontally (multiple instances)? <span class="arrow">▶</span></div>
+    <div class="qa-a">Not with the current encryption design. Redis rate limiting is shared, and PostgreSQL is shared — those work across instances. But the <code>EncryptionService</code> key is per-instance in memory. Instance A generates one key; Instance B generates a different key. Notes created on A cannot be decrypted on B. Until the encryption key is externalised (e.g., loaded from a shared secret store), horizontal scaling is impossible.</div>
+  </div>
+
+  <h2>Frontend</h2>
+
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">Why does the frontend use <code>BASE = ''</code>? <span class="arrow">▶</span></div>
+    <div class="qa-a">The HTML file is served by the same Spring Boot server, so <code>fetch('/notes')</code> goes to the same host and port as the page. An empty <code>BASE</code> string means all API calls are relative URLs — they work in development (<code>localhost:8080</code>) and production without hardcoding any domain or port.</div>
+  </div>
+  <div class="qa-item" onclick="toggleQa(this)">
+    <div class="qa-q">How does the frontend handle the 410 Gone response differently from 404? <span class="arrow">▶</span></div>
+    <div class="qa-a">In <code>readNote()</code>: <code>if (res.status === 410)</code> shows "This note has already been read and destroyed" with an amber/yellow CSS class (<code>.status.gone</code>). <code>if (res.status === 404)</code> shows "Note not found. It may have expired or never existed" with a red error class. The 410 message is more specific and reassures the user the note existed — it just already got read.</div>
+  </div>
+</section>
+<!-- ══════════════════ IMPROVEMENTS (continued) ══════════════════ -->
+<h2>🚀 Improvements Roadmap</h2>
+<div class="improve-item">
+  <span class="improve-icon">🔑</span>
+  <div>
+    <div class="improve-label">Persist the encryption key</div>
+    <p class="improve-desc">Load the AES-256 key from an environment variable or secrets manager (AWS Secrets Manager, HashiCorp Vault). Current in-memory key is lost on every restart, permanently destroying all existing notes.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🔒</span>
+  <div>
+    <div class="improve-label">Lock CORS to specific origins</div>
+    <p class="improve-desc">Replace <code>setAllowedOrigins(List.of("*"))</code> with the actual frontend domain (e.g. <code>https://dropnote.yourdomain.com</code>) to prevent cross-site API abuse.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🛡️</span>
+  <div>
+    <div class="improve-label">Move credentials to environment variables</div>
+    <p class="improve-desc">Replace the hardcoded <code>username: vidhan / password: vidhan</code> in <code>application.yaml</code> with <code>${DB_USERNAME}</code> and <code>${DB_PASSWORD}</code>. Never commit credentials to source control.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">⏱️</span>
+  <div>
+    <div class="improve-label">Implement sliding window / token bucket rate limiting</div>
+    <p class="improve-desc">Replace the fixed-window counter with a proper sliding window or implement the token bucket using the already-declared but unused <code>refillPerMinute</code> config. This prevents the "20 requests in 2 seconds" edge case at window boundaries.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🌐</span>
+  <div>
+    <div class="improve-label">Use X-Forwarded-For for real IP detection</div>
+    <p class="improve-desc">Replace <code>request.getRemoteAddr()</code> with a utility that reads the <code>X-Forwarded-For</code> header. Behind a cloud load balancer, <code>getRemoteAddr()</code> returns the LB IP — effectively disabling rate limiting for all users.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🗃️</span>
+  <div>
+    <div class="improve-label">Enable Flyway</div>
+    <p class="improve-desc">Set <code>flyway.enabled: true</code> in production. The migration <code>V1__create_notes_table.sql</code> exists but never runs automatically. Without Flyway, the schema has to be created manually before the app starts.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🗑️</span>
+  <div>
+    <div class="improve-label">Hard-delete notes immediately on read</div>
+    <p class="improve-desc">Currently, read notes are only soft-marked (<code>readAt = now()</code>) and wait for the cleanup job to delete them. For stronger privacy, delete the row immediately after a successful read instead of relying on the 5-minute job.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🔴</span>
+  <div>
+    <div class="improve-label">Fail-open Redis strategy</div>
+    <p class="improve-desc">Currently if Redis is down, <code>increment()</code> returns <code>null</code> and all requests are blocked (fail-closed). Consider a fail-open fallback so the API stays available even without rate limiting during a Redis outage.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🔡</span>
+  <div>
+    <div class="improve-label">Explicit UTF-8 charset in encryption</div>
+    <p class="improve-desc">Replace <code>plaintext.getBytes()</code> and <code>new String(bytes)</code> with <code>StandardCharsets.UTF_8</code> variants. Platform default charset can vary and cause subtle decryption failures on non-UTF-8 systems.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">📊</span>
+  <div>
+    <div class="improve-label">Populate expiresAt in NoteResponse</div>
+    <p class="improve-desc">The <code>NoteResponse</code> DTO has an <code>expiresAt</code> field but the controller always passes <code>null</code>. Wire in <code>note.getExpiresAt()</code> so clients know when the note would have expired.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">🧪</span>
+  <div>
+    <div class="improve-label">Add test coverage</div>
+    <p class="improve-desc">Add unit tests for <code>EncryptionService</code> (encrypt/decrypt roundtrip, IV uniqueness), <code>RateLimitService</code> (Redis mock), and <code>NoteService</code> (read-once logic). Use Testcontainers (already a dependency) for integration tests against a real PostgreSQL instance.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">📦</span>
+  <div>
+    <div class="improve-label">Batch the expiry cleanup deletes</div>
+    <p class="improve-desc">The current <code>deleteAllExpired()</code> is a single unbounded bulk DELETE. Under high load, millions of expired rows could make this a slow, lock-heavy operation. Batch in chunks of e.g. 500–1000 rows per transaction.</p>
+  </div>
+</div>
+<div class="improve-item">
+  <span class="improve-icon">📝</span>
+  <div>
+    <div class="improve-label">Add structured logging with MDC correlation IDs</div>
+    <p class="improve-desc">Wire a request-scoped MDC field (e.g. <code>requestId</code>) so every log line for a single request is traceable. Pair with a JSON log appender (Logstash encoder) for production log aggregation.</p>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════ PRESENTATION ══════════════════ -->
+<section id="presentation" class="section">
+<div class="page-title">Presentation <span>Scripts</span></div>
+<div class="page-sub"><span>2-minute and 5-minute scripts — ready to deliver</span></div>
+
+<h2>2-Minute Script</h2>
+<div class="card">
+  <div class="card-title">🎤 What to say (2 min)</div>
+  <p>"DropNote is a secure, self-destructing notes application built with Spring Boot."</p>
+  <p>"The idea is simple: you type a confidential message — maybe a password or a private message — and the app encrypts it with AES-256-GCM and stores only the encrypted bytes in a PostgreSQL database. It gives you back a random token, a UUID, which you share with whoever needs to read the secret."</p>
+  <p>"When they enter that token, the app decrypts the note, returns the plaintext, and permanently marks it as read. If anyone tries to read it again — they get a <strong>410 Gone</strong> response. There's also a background job that runs every 5 minutes to clean up notes that expired without being read."</p>
+  <p>"On the frontend it's a clean dark-themed single-page app — plain HTML, CSS, and vanilla JavaScript. Two tabs: Create and Read. No frameworks, no build step."</p>
+  <p>"The stack is Spring Boot 4, Java 21 with virtual threads, PostgreSQL, Redis for rate limiting, and Flyway for database migrations. In short: once read, the secret is gone forever."</p>
+</div>
+
+<h2>5-Minute Technical Script</h2>
+<div class="card">
+  <div class="card-title">🎤 What to say (5 min)</div>
+  <p>"DropNote is a stateless REST API service built on Spring Boot 4 with Java 21. The architecture follows a clean three-layer pattern. The <code>NoteController</code> is the HTTP boundary — it handles validation and rate limiting, then delegates to <code>NoteService</code>. The service has all the business logic. And <code>NoteRepository</code> is the JPA data-access layer talking to PostgreSQL."</p>
+  <p>"When a note is created, the flow is: the controller receives a validated <code>CreateNoteRequest</code> DTO — enforced with <code>@Valid</code>, <code>@NotBlank</code>, and <code>@Size</code> annotations. It calls <code>NoteService.createNote()</code>, which generates a 12-byte cryptographically random IV using <code>SecureRandom</code>, then passes the plaintext and IV to <code>EncryptionService.encrypt()</code>. This uses <code>Cipher.getInstance("AES/GCM/NoPadding")</code> with a 256-bit key and a 128-bit GCM authentication tag. The resulting ciphertext and IV are stored separately as <code>BYTEA</code> columns in PostgreSQL. A random UUID token is returned."</p>
+  <p>"On read, the service uses a <code>@Lock(LockModeType.PESSIMISTIC_WRITE)</code> query — which issues a <code>SELECT ... FOR UPDATE</code> — to prevent two simultaneous reads from both seeing <code>readAt == null</code>. This is the key race-condition protection. After verifying the note hasn't been read and hasn't expired, it decrypts with the same key and IV, sets <code>readAt = now()</code>, and saves. GCM's authentication tag ensures that any database-level tampering causes decryption to throw an <code>AEADBadTagException</code>."</p>
+  <p>"Rate limiting uses a Redis fixed-window counter. Every request atomically increments a key <code>rate:{ip}</code> using Redis <code>INCR</code>. On the first increment, a 1-minute TTL is set. If the count exceeds 10, the request gets an HTTP 429."</p>
+  <p>"The scheduled <code>ExpiryCleanupJob</code> runs every 5 minutes via <code>@Scheduled(fixedDelay = 300_000)</code> and executes a JPQL bulk delete: <code>DELETE FROM Note n WHERE n.expiresAt &lt; :now</code>."</p>
+  <p>"The main production risk to call out is the encryption key — it's generated fresh in the <code>EncryptionService</code> constructor and lives only in JVM heap. A restart loses all ability to decrypt existing notes. The fix is straightforward: load a persistent base64-encoded key from an environment variable. Everything else in the architecture is sound and ready for production with minor configuration changes."</p>
+</div>
+
+<h2>Key Talking Points (for Q&A)</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Topic</th><th>One-liner</th></tr></thead>
+  <tbody>
+    <tr><td>Why GCM?</td><td>Authenticated encryption — detects tampering via the auth tag. CBC only encrypts.</td></tr>
+    <tr><td>Why pessimistic lock?</td><td>Prevents two simultaneous reads both passing the <code>readAt == null</code> check.</td></tr>
+    <tr><td>Why 410 not 404?</td><td>410 means "existed but permanently gone." 404 means "never existed or we can't confirm it."</td></tr>
+    <tr><td>Biggest bug?</td><td>Encryption key is in-memory. Server restart = all notes permanently unreadable.</td></tr>
+    <tr><td>Why Redis for rate limiting?</td><td>Shared across instances; <code>INCR</code> is atomic — no race conditions.</td></tr>
+    <tr><td>Why virtual threads?</td><td>Java 21 feature — millions of cheap threads for I/O-bound workloads, no OS thread overhead.</td></tr>
+    <tr><td>Can it scale horizontally?</td><td>No — different instances generate different encryption keys. Fix: externalise the key.</td></tr>
+    <tr><td>Why BASE = '' in JS?</td><td>Frontend served from the same origin as the API — relative URLs just work.</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+</div><!-- /content -->
+</main><!-- /main -->
+
+<script>
+function showSection(id) {
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+const target = document.getElementById(id);
+if (target) target.classList.add('active');
+event.currentTarget && event.currentTarget.classList.add('active');
+const navItems = document.querySelectorAll('.nav-item');
+navItems.forEach(item => {
+if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'" + id + "'")) {
+  item.classList.add('active');
+}
+});
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleQa(el) {
+el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
